@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rent Linkedin Zen 30 Koneksi</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --accent: #0ea5e9;
+            --grid-color: rgba(14, 165, 233, 0.05);
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: 
+                linear-gradient(var(--grid-color) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-color) 1px, transparent 1px),
+                linear-gradient(135deg, #1e293b 0%, #020617 100%);
+            background-size: 35px 35px, 35px 35px, 100% 100%;
+            background-attachment: fixed;
+            color: #f1f5f9;
+            min-height: 100vh;
+            display: flex; flex-direction: column;
+            margin: 0; position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: ""; position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at 50% 50%, rgba(14, 165, 233, 0.1) 0%, transparent 80%);
+            z-index: -1; pointer-events: none;
+        }
+
+        main { flex-grow: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; width: 100%; padding: 24px; z-index: 10; }
+
+        /* EXPANDABLE AUTH PILL */
+        .auth-container {
+            position: relative;
+            display: flex; align-items: center; justify-content: center;
+            height: 80px; width: 80px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 99px; border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer; overflow: hidden;
+        }
+        .auth-container.expanded { width: 340px; padding: 0 12px; background: rgba(255, 255, 255, 0.05); cursor: default; }
+        .auth-content { display: flex; align-items: center; width: 100%; opacity: 0; pointer-events: none; transition: opacity 0.4s ease 0.3s; }
+        .auth-container.expanded .auth-content { opacity: 1; pointer-events: auto; }
+        .trigger-icon { position: absolute; color: var(--accent); transition: all 0.6s ease; }
+        .auth-container.expanded .trigger-icon { position: relative; transform: scale(0.8); margin-right: 8px; }
+
+        /* LAYERED GLASS CARD SYSTEM */
+        .glass-stack { position: relative; width: 100%; max-width: 350px; display: flex; flex-direction: column; gap: 12px; }
+        .layer-top { background: rgba(255, 255, 255, 0.07); backdrop-filter: blur(10px); border-radius: 30px; padding: 24px; border: 1px solid rgba(255, 255, 255, 0.1); z-index: 30; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+        .layer-middle { background: rgba(14, 165, 233, 0.05); backdrop-filter: blur(25px); border-radius: 35px; padding: 40px 24px; border: 1px solid rgba(14, 165, 233, 0.2); margin-top: -40px; z-index: 20; display: flex; justify-content: center; align-items: center; }
+        .layer-bottom { background: rgba(0, 0, 0, 0.3); backdrop-filter: blur(40px); border-radius: 30px; padding: 50px 24px 24px 24px; border: 1px solid rgba(255, 255, 255, 0.05); margin-top: -50px; z-index: 10; }
+
+        .pulse-ring { position: absolute; width: 100%; height: 100%; border-radius: 50%; border: 2px solid var(--accent); animation: pulse-animation 2s infinite; }
+        @keyframes pulse-animation { 0% { transform: scale(0.95); opacity: 0.8; } 100% { transform: scale(1.5); opacity: 0; } }
+
+        .nav-pill { font-size: 11px; font-weight: 800; letter-spacing: 0.1em; transition: all 0.3s ease; }
+        .nav-pill.active { color: white; background: rgba(255,255,255,0.1); padding: 8px 20px; border-radius: 99px; }
+
+        .btn-pill { background: #f8fafc; color: #020617; transition: all 0.3s; cursor: pointer; font-weight: 800; border-radius: 99px; }
+        .btn-pill:hover { transform: translateY(-1px); box-shadow: 0 5px 15px rgba(14, 165, 233, 0.4); }
+
+        .input-pill { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.06); color: white; transition: all 0.3s; }
+        .input-pill:focus { border-color: var(--accent); outline: none; background: rgba(255, 255, 255, 0.08); }
+
+        .stat-badge { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05); padding: 8px 12px; border-radius: 15px; }
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(14, 165, 233, 0.2); border-radius: 10px; }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header class="px-8 py-6 flex justify-between items-center bg-transparent z-50">
+        <div class="flex items-center gap-2">
+            <div class="w-6 h-6 bg-sky-500 rounded-lg flex items-center justify-center">
+                <i data-lucide="shield-check" class="w-3.5 h-3.5 text-white"></i>
+            </div>
+            <span class="text-white font-black tracking-tighter text-base uppercase">8800x6588</span>
+        </div>
+        <nav class="flex gap-4">
+            <button onclick="switchTab('data')" id="tab-data" class="nav-pill active uppercase">Data</button>
+            <button onclick="switchTab('admin')" id="tab-admin" class="nav-pill text-slate-400 uppercase">Admin</button>
+        </nav>
+    </header>
+
+    <main>
+        <section id="view-data" class="flex flex-col items-center w-full animate-in fade-in duration-700">
+            <div class="text-center mb-12">
+                <p class="text-[10px] font-black text-sky-400 uppercase tracking-[0.4em] mb-2">Khusus 30 Koneksi</p>
+                <h1 class="text-3xl font-extrabold text-white tracking-tighter mb-4 uppercase">Linkedin Partner Portal</h1>
+                <div class="w-full max-w-[280px] mx-auto rounded-[35px] overflow-hidden border border-white/10 shadow-2xl">
+                    <img src="baner.gif" alt="Banner" class="w-full h-auto block" onerror="this.style.display='none'">
+                </div>
+            </div>
+
+            <div id="auth-pill" class="auth-container" onclick="expandAuth()">
+                <div class="pulse-ring" id="pulse"></div>
+                <div class="trigger-icon" id="icon-container"><i data-lucide="fingerprint" class="w-8 h-8"></i></div>
+                <div class="auth-content">
+                    <input type="email" id="user-email-check" class="bg-transparent border-none text-white w-full p-3 text-sm outline-none" placeholder="Enter Email..." onkeypress="if(event.key==='Enter')checkAccess()">
+                    <button onclick="checkAccess()" class="btn-pill px-5 py-2.5 text-[10px] uppercase">Verify</button>
+                </div>
+            </div>
+
+            <div id="scanning-msg" class="hidden text-[9px] font-bold text-sky-400 uppercase tracking-[0.3em] mt-6 animate-pulse">Scanning identity...</div>
+            <div id="result-container" class="hidden w-full flex justify-center mt-12"></div>
+        </section>
+
+        <section id="view-admin" class="hidden w-full max-w-6xl px-4 animate-in fade-in duration-500">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                
+                <div class="lg:col-span-4 space-y-6">
+                    <div class="bg-white/[0.02] p-6 rounded-[35px] border border-white/5 backdrop-blur-md">
+                        <h3 class="text-white font-bold text-[10px] uppercase mb-4 tracking-widest flex items-center gap-2"><i data-lucide="user-plus" class="w-3 h-3"></i> Register Account</h3>
+                        <form id="admin-form" class="space-y-3 text-[11px]">
+                            <input type="hidden" id="edit-index" value="-1">
+                            <input type="email" id="form-email" class="input-pill w-full rounded-full p-3.5" placeholder="Account Email" required>
+                            <input type="text" id="form-phone" class="input-pill w-full rounded-full p-3.5" placeholder="WhatsApp Number" required>
+                            <input type="text" id="form-date" class="input-pill w-full rounded-full p-3.5" placeholder="Date Join" required>
+                            <select id="form-status" class="input-pill w-full rounded-full p-3.5 appearance-none cursor-pointer">
+                                <option value="New acc">New acc</option>
+                                <option value="Un Restric">Un Restric</option>
+                                <option value="Old acc">Old acc</option>
+                                <option value="New acc Restric">New acc Restric</option>
+                                <option value="Restric">Restric</option>
+                            </select>
+                            <textarea id="form-note" class="input-pill w-full rounded-[20px] p-3.5 h-20 resize-none" placeholder="Feedback/Note..."></textarea>
+                            <button type="submit" id="submit-btn" class="btn-pill w-full py-3.5 uppercase text-[10px]">Cloud Update</button>
+                        </form>
+                    </div>
+
+                    <div class="bg-amber-500/5 p-6 rounded-[35px] border border-amber-500/10 backdrop-blur-md">
+                        <h3 class="text-amber-400 font-bold text-[10px] uppercase mb-4 tracking-widest flex items-center gap-2"><i data-lucide="refresh-cw" class="w-3 h-3"></i> Global Swap</h3>
+                        <div class="space-y-3">
+                            <select id="swap-from" class="input-pill w-full rounded-full p-3 text-[10px] appearance-none"><option value="">From Status...</option><option value="New acc">New acc</option><option value="Un Restric">Un Restric</option><option value="Old acc">Old acc</option><option value="New acc Restric">New acc Restric</option><option value="Restric">Restric</option></select>
+                            <select id="swap-to" class="input-pill w-full rounded-full p-3 text-[10px] appearance-none"><option value="">To New Status...</option><option value="New acc">New acc</option><option value="Un Restric">Un Restric</option><option value="Old acc">Old acc</option><option value="New acc Restric">New acc Restric</option><option value="Restric">Restric</option></select>
+                            <button onclick="globalStatusSwap()" class="bg-amber-500 hover:bg-amber-400 text-black w-full py-3.5 rounded-full font-black uppercase text-[9px]">Run Swap All</button>
+                        </div>
+                    </div>
+
+                    <div class="bg-sky-500/5 p-6 rounded-[35px] border border-sky-500/10 backdrop-blur-md">
+                        <h3 class="text-sky-400 font-bold text-[10px] uppercase mb-4 tracking-widest flex items-center gap-2"><i data-lucide="list-checks" class="w-3 h-3"></i> Identifikasi Masal</h3>
+                        <textarea id="mass-emails" class="input-pill w-full rounded-[20px] p-4 h-32 resize-none text-[10px]" placeholder="Paste daftar nomor & email..."></textarea>
+                        <button onclick="identifyMassEmails()" class="bg-sky-500 w-full py-3.5 rounded-full font-black uppercase text-[10px] mt-2 shadow-lg shadow-sky-900/40">Start Identification</button>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-8 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-4">
+                        <div id="summary-stats" class="hidden flex flex-wrap gap-3 animate-in fade-in">
+                            <div class="stat-badge flex flex-col min-w-[70px]"><span class="text-[8px] text-slate-500 font-bold">TOTAL</span><span id="stat-total" class="text-lg font-black text-white">0</span></div>
+                            <div id="stat-group-found" class="stat-badge flex flex-col min-w-[70px] hidden"><span class="text-[8px] text-sky-500 font-bold uppercase">Matches</span><span id="stat-found" class="text-lg font-black text-sky-400">0</span></div>
+                        </div>
+                        <button onclick="exportToCSV()" class="bg-emerald-500 text-black px-6 py-3 rounded-full text-[9px] font-black uppercase tracking-widest shadow-lg transition-all active:scale-95"><i data-lucide="download" class="inline w-3 h-3 mr-1"></i> Download CSV Report</button>
+                    </div>
+
+                    <div id="review-area" class="hidden animate-in slide-in-from-top duration-500 space-y-4">
+                        <div id="missing-list" class="p-5 rounded-[30px] border border-red-500/10 bg-red-500/5">
+                            <p class="text-[9px] font-bold text-red-400 uppercase mb-3 flex items-center gap-2"><i data-lucide="alert-circle" class="w-3 h-3"></i> Tidak Terdaftar (Evidence):</p>
+                            <div id="missing-container" class="flex flex-wrap gap-2"></div>
+                        </div>
+                        <div id="bulk-action-bar" class="flex items-center justify-between bg-sky-500/10 p-4 rounded-[25px] border border-sky-500/20 shadow-lg">
+                            <span class="text-[9px] font-black text-sky-400 uppercase ml-2" id="selected-count">0 Match Selected</span>
+                            <div class="flex items-center gap-2">
+                                <select id="bulk-status" class="input-pill rounded-full py-2 px-4 text-[10px] appearance-none"><option value="">New Status...</option><option value="New acc">New acc</option><option value="Un Restric">Un Restric</option><option value="Old acc">Old acc</option><option value="New acc Restric">New acc Restric</option><option value="Restric">Restric</option></select>
+                                <button onclick="applyBulkStatus()" class="btn-pill px-6 py-2 text-[9px] uppercase">Apply All</button>
+                                <button onclick="closeReview()" class="p-2 text-slate-500 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <input type="text" id="admin-search" oninput="renderAdminList()" class="input-pill flex-1 rounded-full py-4 px-6 text-[11px]" placeholder="Search email database...">
+                        <select id="admin-status-filter" onchange="renderAdminList()" class="input-pill rounded-full py-4 px-6 text-[11px] min-w-[150px] appearance-none cursor-pointer"><option value="">All Status</option><option value="New acc">New acc</option><option value="Un Restric">Un Restric</option><option value="Old acc">Old acc</option><option value="New acc Restric">New acc Restric</option><option value="Restric">Restric</option></select>
+                    </div>
+                    <div id="admin-container" class="space-y-2 max-h-[600px] overflow-y-auto pr-2 custom-scrollbar"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="p-10 text-center opacity-30">
+        <p class="text-[8px] font-bold text-slate-400 uppercase tracking-[0.5em]">&copy; 2025 8800 x 6588 INFRASTRUCTURE</p>
+    </footer>
+
+    <script>
+        const BIN_ID = '6943a872ae596e708fa24048';
+        const API_KEY = '$2a$10$Ro/Yy/lqN5YK0KsJrzVO2ep.vjMn209R3gojt.4Ksq4XUrhjdX1UO';
+        const API_URL = `https://api.jsonbin.io/v3/b/${BIN_ID}`;
+        let cachedData = [];
+        let selectedIndices = new Set();
+        let massFilterEmails = [];
+
+        document.addEventListener('DOMContentLoaded', () => { lucide.createIcons(); fetchData(); });
+
+        async function fetchData() {
+            try {
+                const response = await fetch(`${API_URL}/latest`, { headers: { 'X-Master-Key': API_KEY } });
+                const result = await response.json();
+                cachedData = Array.isArray(result.record) ? result.record : [];
+                renderAdminList();
+            } catch (e) { console.error("Cloud disconnected."); }
+        }
+
+        // --- NEW: PASSWORD & DUPLICATE LOGIC ---
+        function switchTab(t) {
+            if (t === 'admin') {
+                const pass = prompt("Enter Admin Secret:");
+                if (pass !== "0858") return alert("Unauthorized!");
+            }
+            document.getElementById('view-data').style.display = t === 'data' ? 'flex' : 'none';
+            document.getElementById('view-admin').classList.toggle('hidden', t !== 'admin');
+            document.getElementById('tab-data').classList.toggle('active', t === 'data');
+            document.getElementById('tab-admin').classList.toggle('active', t === 'admin');
+            if(t === 'admin') renderAdminList();
+        }
+
+        document.getElementById('admin-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const idx = parseInt(document.getElementById('edit-index').value);
+            const emailIn = document.getElementById('form-email').value.trim().toLowerCase();
+            const phoneIn = document.getElementById('form-phone').value.trim();
+
+            const isEmailDup = cachedData.some((item, i) => item.email.toLowerCase() === emailIn && i !== idx);
+            const isPhoneDup = cachedData.some((item, i) => item.phone === phoneIn && i !== idx);
+
+            if (isEmailDup) return alert(`Email "${emailIn}" sudah terdaftar!`);
+            if (isPhoneDup) return alert(`Nomor WhatsApp "${phoneIn}" sudah terdaftar!`);
+
+            const data = { email: emailIn, phone: phoneIn, date: document.getElementById('form-date').value, status: document.getElementById('form-status').value, note: document.getElementById('form-note').value };
+            if (idx === -1) cachedData.unshift(data); else cachedData[idx] = data;
+            
+            renderAdminList(); await saveToBin();
+            document.getElementById('admin-form').reset();
+            document.getElementById('edit-index').value = "-1";
+            document.getElementById('submit-btn').innerText = 'Cloud Update';
+        });
+
+        // --- IDENTIFY MASS (Regex + Stats + Insight) ---
+        function identifyMassEmails() {
+            const rawText = document.getElementById('mass-emails').value;
+            if(!rawText.trim()) return alert("Paste data email masal!");
+
+            const emailRegex = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
+            let inputEmails = Array.from(new Set((rawText.match(emailRegex) || []).map(e => e.trim().toLowerCase())));
+            
+            if(inputEmails.length === 0) return alert("Email tidak ditemukan!");
+
+            const missing = []; const found = [];
+            selectedIndices.clear();
+
+            inputEmails.forEach(email => {
+                const idx = cachedData.findIndex(item => item.email.toLowerCase() === email);
+                if (idx !== -1) {
+                    selectedIndices.add(idx);
+                    found.push(email);
+                } else { missing.push(email); }
+            });
+
+            document.getElementById('summary-stats').classList.remove('hidden');
+            document.getElementById('stat-group-found').classList.remove('hidden');
+            document.getElementById('stat-found').innerText = found.length;
+            document.getElementById('review-area').classList.remove('hidden');
+            
+            const mCont = document.getElementById('missing-container');
+            if(missing.length > 0) {
+                document.getElementById('missing-list').classList.remove('hidden');
+                mCont.innerHTML = missing.map(email => `
+                    <div class="bg-red-500/10 border border-red-500/20 px-3 py-1.5 rounded-full flex items-center gap-2 text-[10px] text-white">
+                        ${email} <button onclick="quickAdd('${email}')" class="text-sky-400 font-black hover:scale-125 transition-all">+</button>
+                    </div>`).join('');
+            } else { document.getElementById('missing-list').classList.add('hidden'); }
+
+            document.getElementById('selected-count').innerText = `${found.length} Matches Found`;
+            massFilterEmails = found;
+            renderAdminList();
+            lucide.createIcons();
+        }
+
+        // --- CORE UI & LOGIC FUNCTIONS ---
+        function expandAuth() {
+            const pill = document.getElementById('auth-pill');
+            if (!pill.classList.contains('expanded')) {
+                pill.classList.add('expanded');
+                document.getElementById('pulse').style.display = 'none';
+                setTimeout(() => document.getElementById('user-email-check').focus(), 500);
+            }
+        }
+
+        function checkAccess() {
+            const email = document.getElementById('user-email-check').value.trim().toLowerCase();
+            const container = document.getElementById('result-container');
+            if (!email) return alert("Enter Registered Email!");
+
+            document.getElementById('scanning-msg').classList.remove('hidden');
+            container.classList.add('hidden');
+
+            setTimeout(() => {
+                document.getElementById('scanning-msg').classList.add('hidden');
+                const user = cachedData.find(i => i.email.toLowerCase() === email);
+                if (user) {
+                    const earn = (user.status === 'Un Restric') ? {amount: '$17', extra: ''} : (user.status === 'Restric' ? {amount: '$0', extra: '⚠️ Recover for +$17'} : (user.status === 'New acc Restric' ? {amount: '$12', extra: '⚠️ Recover for +$5'} : {amount: '$12', extra: ''}));
+                    const color = getStatusColor(user.status);
+                    container.innerHTML = `
+                        <div class="glass-stack animate-in zoom-in duration-700">
+                            <div class="layer-top flex flex-col items-center">
+                                <div class="w-10 h-10 bg-white/5 rounded-2xl flex items-center justify-center mb-4 border border-white/10"><i data-lucide="shield-check" class="text-sky-400 w-5 h-5"></i></div>
+                                <h3 class="text-sm font-bold text-white mb-2 break-all text-center">${user.email}</h3>
+                                <div class="px-4 py-1.5 rounded-full bg-white/5 border border-white/10 flex items-center gap-2"><span class="w-2 h-2 rounded-full" style="background-color:${color.hex}; box-shadow:0 0 10px ${color.hex}"></span><span class="text-[9px] font-black uppercase tracking-widest text-slate-300">${user.status}</span></div>
+                            </div>
+                            <div class="layer-middle text-center">
+                                <p class="text-[8px] font-black text-slate-500 uppercase tracking-[0.4em] mb-1">Portal Earnings</p>
+                                <h4 class="text-6xl font-black text-white tracking-tighter">${earn.amount}</h4>
+                                ${earn.extra ? `<p class="text-[8px] text-orange-400 font-bold mt-4 uppercase animate-pulse">${earn.extra}</p>` : ''}
+                            </div>
+                            <div class="layer-bottom">
+                                <div class="grid grid-cols-2 gap-4 border-b border-white/5 pb-4 mb-4 text-center">
+                                    <div><p class="text-[7px] text-slate-500">WA</p><p class="text-[10px] text-sky-400 font-bold">${user.phone}</p></div>
+                                    <div><p class="text-[7px] text-slate-500">SINCE</p><p class="text-[10px] text-slate-300 font-bold">${user.date}</p></div>
+                                </div>
+                                ${user.note ? `<p class="text-[9px] italic text-slate-400 text-center leading-relaxed">"${user.note}"</p>` : ''}
+                                <button onclick="location.reload()" class="w-full mt-6 py-3 rounded-2xl bg-white/[0.03] text-[8px] font-black uppercase text-slate-500 hover:text-white transition-all">Logout Portal</button>
+                            </div>
+                        </div>`;
+                    lucide.createIcons();
+                } else { container.innerHTML = `<p class="text-red-500 text-[10px] font-bold uppercase bg-red-500/10 px-6 py-3 rounded-full">User Not Found</p>`; }
+                container.classList.remove('hidden');
+            }, 1200);
+        }
+
+        // --- CSV & COMMON FUNCTIONS ---
+        function exportToCSV() {
+            const valid = ['New acc', 'Old acc', 'Un Restric', 'New acc Restric'];
+            const data = cachedData.filter(i => valid.includes(i.status));
+            let csv = "EMAIL,STATUS,PAY (USD),ADDITIONAL FEE (USD)\n";
+            let cN=0, pN=0, cO=0, pO=0, cU=0, pU=0, cF=0, tF=0, gT=0;
+            data.forEach(i => {
+                let p = (i.status === 'Un Restric') ? 17 : 12;
+                let f = (i.status === 'New acc' || i.status === 'New acc Restric') ? 6 : 0;
+                if (i.status === 'New acc' || i.status === 'New acc Restric') { cN++; pN += p; cF++; tF += f; }
+                else if (i.status === 'Old acc') { cO++; pO += p; }
+                else if (i.status === 'Un Restric') { cU++; pU += p; }
+                gT += (p+f);
+                csv += `${i.email},${i.status},"$ ${p.toFixed(2)}","$ ${f.toFixed(2)}"\n`;
+            });
+            csv += `\n--------------------------------------------------------------------------------\nSUMMARY REPORT (USD)\nTOTAL New acc/Restric,${cN},PAYMENT TOTAL,"$ ${pN.toFixed(2)}"\nTOTAL Old acc,${cO},PAYMENT TOTAL,"$ ${pO.toFixed(2)}"\nTOTAL Un Restric,${cU},PAYMENT TOTAL,"$ ${pU.toFixed(2)}"\nTOTAL ADDITIONAL FEE (NEW),${cF},AMOUNT TOTAL,"$ ${tF.toFixed(2)}"\n\n,,GRAND TOTAL REPORT,"$ ${gT.toFixed(2)}"\n`;
+            const b = new Blob([csv], { type: 'text/csv' });
+            const u = URL.createObjectURL(b);
+            const a = document.createElement('a'); a.href = u; a.download = 'ZenX8800_Report.csv'; a.click();
+        }
+
+        function renderAdminList() {
+            const container = document.getElementById('admin-container');
+            const search = document.getElementById('admin-search').value.toLowerCase();
+            const filter = document.getElementById('admin-status-filter').value;
+            container.innerHTML = '';
+            cachedData.filter(i => (!search || i.email.toLowerCase().includes(search)) && (!filter || i.status === filter) && (massFilterEmails.length === 0 || massFilterEmails.includes(i.email.toLowerCase())))
+            .forEach(item => {
+                const idx = cachedData.indexOf(item);
+                container.insertAdjacentHTML('beforeend', `
+                    <div class="bg-white/[0.03] p-4 rounded-full flex items-center justify-between border border-white/5 px-6 group">
+                        <div class="flex items-center gap-3">
+                            <input type="checkbox" ${selectedIndices.has(idx) ? 'checked' : ''} onchange="toggleSelect(${idx})" class="w-3.5 h-3.5 accent-sky-500">
+                            <div class="text-[9px]"><h4 class="text-white font-bold tracking-tight">${item.email}</h4><div class="text-slate-500 font-bold uppercase text-[7px]">${item.status}</div></div>
+                        </div>
+                        <div class="flex gap-1">
+                            <button onclick="editData(${idx})" class="text-sky-500 p-2"><i data-lucide="edit-3" class="w-3.5 h-3.5"></i></button>
+                            <button onclick="deleteData(${idx})" class="text-red-500 p-2"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                        </div>
+                    </div>`);
+            });
+            lucide.createIcons();
+            document.getElementById('stat-total').innerText = cachedData.length;
+        }
+
+        async function saveToBin() {
+            await fetch(API_URL, { method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-Master-Key': API_KEY }, body: JSON.stringify(cachedData) });
+        }
+
+        function quickAdd(email) { document.getElementById('form-email').value = email; document.getElementById('form-phone').focus(); }
+        function closeReview() { document.getElementById('review-area').classList.add('hidden'); massFilterEmails = []; selectedIndices.clear(); renderAdminList(); }
+        function toggleSelect(idx) { if(selectedIndices.has(idx)) selectedIndices.delete(idx); else selectedIndices.add(idx); document.getElementById('selected-count').innerText = `${selectedIndices.size} Items Selected`; }
+        async function applyBulkStatus() { const s = document.getElementById('bulk-status').value; if(!s || selectedIndices.size === 0) return alert("Pilih status dan akun!"); if(confirm(`Update ${selectedIndices.size} akun?`)) { selectedIndices.forEach(i => cachedData[i].status = s); await saveToBin(); closeReview(); } }
+        async function globalStatusSwap() { const f = document.getElementById('swap-from').value, t = document.getElementById('swap-to').value; if(!f || !t || f === t) return; if(confirm(`Swap ${f} to ${t}?`)) { cachedData.forEach(i => { if(i.status === f) i.status = t; }); await saveToBin(); renderAdminList(); } }
+        function getStatusColor(s) { const colors = {'New acc': '#10b981', 'Un Restric': '#0ea5e9', 'Old acc': '#a855f7', 'New acc Restric': '#f59e0b', 'Restric': '#ef4444'}; return { hex: colors[s] || '#64748b' }; }
+        function editData(idx) { const i = cachedData[idx]; document.getElementById('form-email').value = i.email; document.getElementById('form-phone').value = i.phone; document.getElementById('form-date').value = i.date; document.getElementById('form-status').value = i.status; document.getElementById('form-note').value = i.note || ''; document.getElementById('edit-index').value = idx; document.getElementById('submit-btn').innerText = 'Save Changes'; window.scrollTo({top: 0, behavior: 'smooth'}); }
+        async function deleteData(idx) { if(confirm('Hapus?')) { cachedData.splice(idx, 1); renderAdminList(); await saveToBin(); } }
+    </script>
+</body>
+</html>
